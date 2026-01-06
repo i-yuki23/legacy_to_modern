@@ -1,0 +1,14 @@
+[project]
+name = "vertex-ai-prediction-api"
+version = "1.0.0"
+description = "Clean JSON-only inference API for Vertex AI"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "pydantic>=2.5.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

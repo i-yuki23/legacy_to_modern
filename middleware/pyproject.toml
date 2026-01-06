@@ -1,0 +1,20 @@
+[project]
+name = "legacy-middleware"
+version = "1.0.0"
+description = "XML to JSON translation middleware for legacy systems"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "httpx>=0.25.0",
+    "lxml>=5.0.0",
+    "google-cloud-storage>=2.10.0",
+    "google-cloud-pubsub>=2.18.0",
+    "structlog>=23.1.0",
+    "google-cloud-bigquery>=3.11.0",
+    "google-cloud-aiplatform>=1.44.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,57 @@
+services:
+  # Vertex AI Prediction API (Modern System)
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: vertex-ai-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - legacy-modern-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Middleware (GCS File Watcher + Translation Layer)
+  middleware:
+    build:
+      context: ./middleware
+      dockerfile: Dockerfile
+    container_name: legacy-middleware
+    ports:
+      - "8001:8001"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - VERTEX_AI_URL=http://api:8000/predict
+      # GCP Configuration
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/key.json
+      - GCP_PROJECT_ID=${GCP_PROJECT_ID}
+      - GCS_BUCKET_NAME=${GCS_BUCKET_NAME}
+      - PUBSUB_SUBSCRIPTION_NAME=${PUBSUB_SUBSCRIPTION_NAME}
+      # BigQuery Configuration (MLOps)
+      - BQ_DATASET=${BQ_DATASET:-mlops_logs}
+      - BQ_TABLE=${BQ_TABLE:-prediction_logs}
+      - MODEL_VERSION=${MODEL_VERSION:-v1.0.0}
+    volumes:
+      # Mount service account key (add key.json to .gitignore!)
+      - ./key.json:/app/key.json:ro
+    depends_on:
+      - api
+    networks:
+      - legacy-modern-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  legacy-modern-network:
+    driver: bridge
